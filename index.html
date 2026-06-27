@@ -197,13 +197,8 @@ footer strong { color: white; }
   </div>
 </div>
 
-<div class="categorias">
-  <button class="cat-btn active" data-cat="todos"      onclick="filtrar('todos',this)">📦 Todos</button>
-  <button class="cat-btn" data-cat="escritura"         onclick="filtrar('escritura',this)">✏️ Escritura</button>
-  <button class="cat-btn" data-cat="papeleria"         onclick="filtrar('papeleria',this)">📄 Papelería</button>
-  <button class="cat-btn" data-cat="arte"              onclick="filtrar('arte',this)">🎨 Arte</button>
-  <button class="cat-btn" data-cat="mochilas"          onclick="filtrar('mochilas',this)">🎒 Mochilas</button>
-  <button class="cat-btn" data-cat="tecnologia"        onclick="filtrar('tecnologia',this)">💻 Tecnología</button>
+<div class="categorias" id="categoriasWrap">
+  <button class="cat-btn active" data-cat="todos" onclick="filtrar('todos',this)">📦 Todos</button>
 </div>
 
 <div class="seccion-titulo" id="seccionTitulo">🛍️ Nuestros Productos</div>
@@ -716,6 +711,7 @@ function cargarProductos() {
       if (!data.ok) throw new Error(data.error || 'Error desconocido');
       productos = data.productos;
       cargando = false;
+      renderCategorias();
       renderProductos();
     })
     .catch(function (err) {
@@ -724,6 +720,42 @@ function cargarProductos() {
       errorCarga = true;
       renderProductos();
     });
+}
+
+// Iconos conocidos para categorías comunes; si aparece una categoría
+// nueva (creada desde el panel admin) que no está en esta lista,
+// usamos un icono genérico — el botón se crea solo, sin tocar código.
+var ICONOS_CATEGORIA = {
+  escritura: '✏️',
+  papeleria: '📄',
+  arte: '🎨',
+  mochilas: '🎒',
+  tecnologia: '💻'
+};
+
+function capitalizar(s) {
+  if (!s) return '';
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+function renderCategorias() {
+  var wrap = document.getElementById('categoriasWrap');
+  var vistas = {};
+  var categorias = [];
+  productos.forEach(function (p) {
+    if (p.cat && !vistas[p.cat]) {
+      vistas[p.cat] = true;
+      categorias.push(p.cat);
+    }
+  });
+  categorias.sort();
+
+  var html = '<button class="cat-btn' + (categoriaActual === 'todos' ? ' active' : '') + '" data-cat="todos" onclick="filtrar(\'todos\',this)">📦 Todos</button>';
+  categorias.forEach(function (cat) {
+    var icono = ICONOS_CATEGORIA[cat] || '🏷️';
+    html += '<button class="cat-btn' + (categoriaActual === cat ? ' active' : '') + '" data-cat="' + cat + '" onclick="filtrar(\'' + cat + '\',this)">' + icono + ' ' + capitalizar(cat) + '</button>';
+  });
+  wrap.innerHTML = html;
 }
 
 cargarProductos();

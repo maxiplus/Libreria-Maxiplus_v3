@@ -188,13 +188,9 @@ header.admin-header h1 span { background: var(--amarillo); color: var(--texto); 
         </div>
         <div class="grupo-form">
           <label>Categoría</label>
-          <select id="fCat">
-            <option value="escritura">Escritura</option>
-            <option value="papeleria">Papelería</option>
-            <option value="arte">Arte</option>
-            <option value="mochilas">Mochilas</option>
-            <option value="tecnologia">Tecnología</option>
-          </select>
+          <input type="text" id="fCat" list="listaCategorias" placeholder="Ej: escritura, arte, libros...">
+          <datalist id="listaCategorias"></datalist>
+          <span class="ayuda">Elige una existente o escribe una categoría nueva.</span>
         </div>
       </div>
       <div class="grupo-form">
@@ -323,6 +319,7 @@ function cargarProductos() {
 function renderLista() {
   var cont = document.getElementById('listaProductos');
   document.getElementById('contadorProds').textContent = productos.length + ' producto' + (productos.length === 1 ? '' : 's') + ' en total';
+  renderDatalistCategorias();
 
   if (productos.length === 0) {
     cont.innerHTML = '<div class="estado-vacio"><div class="icono">📭</div><p>Todavía no hay productos. Crea el primero.</p></div>';
@@ -343,6 +340,19 @@ function renderLista() {
     html += '</div></div>';
   });
   cont.innerHTML = html;
+}
+
+// Llena las sugerencias del campo de categoría con las que ya existen
+// en tus productos, para que sea fácil reutilizarlas o crear una nueva.
+function renderDatalistCategorias() {
+  var dl = document.getElementById('listaCategorias');
+  var vistas = {};
+  var categorias = [];
+  productos.forEach(function (p) {
+    if (p.cat && !vistas[p.cat]) { vistas[p.cat] = true; categorias.push(p.cat); }
+  });
+  categorias.sort();
+  dl.innerHTML = categorias.map(function (c) { return '<option value="' + escapeHtml(c) + '">'; }).join('');
 }
 
 function escapeHtml(s) {
@@ -373,7 +383,7 @@ function actualizarVistaImagen(input) {
 function limpiarFormulario() {
   document.getElementById('fNombre').value = '';
   document.getElementById('fCodigo').value = '';
-  document.getElementById('fCat').value = 'escritura';
+  document.getElementById('fCat').value = '';
   document.getElementById('fDesc').value = '';
   document.getElementById('fDetalle').value = '';
   document.getElementById('fPrecio').value = '';
@@ -429,7 +439,7 @@ function recogerImagenes() {
 function guardarProducto() {
   var nombre = document.getElementById('fNombre').value.trim();
   var codigo = document.getElementById('fCodigo').value.trim();
-  var cat = document.getElementById('fCat').value;
+  var cat = document.getElementById('fCat').value.trim().toLowerCase();
   var desc = document.getElementById('fDesc').value.trim();
   var detalle = document.getElementById('fDetalle').value.trim();
   var precio = parseFloat(document.getElementById('fPrecio').value);
@@ -437,6 +447,7 @@ function guardarProducto() {
   var imagenes = recogerImagenes();
 
   if (!nombre || !codigo) { mostrarToast('⚠️ El nombre y el código son obligatorios'); return; }
+  if (!cat) { mostrarToast('⚠️ La categoría es obligatoria'); return; }
   if (isNaN(precio) || precio < 0) { mostrarToast('⚠️ Ingresa un precio válido'); return; }
   if (isNaN(stock) || stock < 0) { mostrarToast('⚠️ Ingresa un stock válido'); return; }
 
